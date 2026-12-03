@@ -1,0 +1,54 @@
+\documentclass[11pt, a4paper]{article}
+
+% --- PAQUETS ESSENCIALS ---
+\usepackage[utf8]{inputenc}    % Codificació de caràcters
+\usepackage[english]{babel}    % Idioma català
+\usepackage[T1]{fontenc}       % Millora la tipografia
+\usepackage{amsmath, amssymb}  % Matemàtiques avançades
+\usepackage{graphicx}          % Per incloure els teus gràfics PDF
+\usepackage{geometry}          % Per ajustar els marges
+\usepackage{booktabs}          % Per taules professionals
+\usepackage{xcolor}            % Per detalls de color
+\usepackage{fancyhdr}          % Per l'encapçalament professional
+\usepackage{placeins}          % Per controlar la posició de les figures
+% --- CONFIGURACIÓ DE PÀGINA ---
+\geometry{left=2cm, right=2cm, top=2.5cm, bottom=2.5cm}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\textit{Statistical physics II: computational aspects and introduction to AI}} % <--- Canvia això
+\lhead{Isaac Baldi Garcia}           % <--- Canvia això
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- DADES DEL TREBALL ---
+\title{
+    \vspace{-2cm}
+    \rule{\linewidth}{0.5pt} \\
+    \textbf{\huge The musicIAn} \\
+    \large Handwritten musical notation recognition through a fully connected neural network and a synthetic dataset\\
+    \rule{\linewidth}{2pt}
+}
+\author{Isaac Baldi Garcia\\ \small \texttt{isaac.baldi@uab.cat}} % <--- Canvia l'email
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Question and data}
+Optical Music Recognition (OMR) is still an  unresolved problem in the case of handwritten music\cite{baro2020handwritten}.  The normal approach to this problem relies on a big dataset that has to be generated manually by experts and it is extramely time-consumming: transcribeing a single page can take 3 h of work\cite{torras2026datasetrecognitionhistoricalhandwritten}.
+In this project I want to find out if it is possible to train a fully connected Neural Network capable of classifying handwritten musical notation without the need of such big real data dataset. Instead, the objective is to train the Network mainly on a synthetic dataset of digitally rendered musical notation and only use a small real dataset to refine the model. The combinations of musical notes and rhythms are infinite, so in this work we only considere four rhythm classes and eleven notes shown in the Figure \ref{fig:}, but with more computational resources it would be very easy to enlarge this selection. To generate the synthetic dataset, I've implemented the script \texttt{note.py}. It draws digitally the four considered rhythm classes for all the combinations with the eleven considered note classes each time with little random variations: stem length and width variations, staff and stem rotation, note and stem offset and point size variation. Also applies data augmentation to the generated images with: slight rotations, contrast variations 
+Through this script I've generated a 1.300 images dataset per class: calc. image size 35x60 px i.e. 1200 px per image.
+In addition I've implemented the script named \texttt{retall.py} to generate a little handwritten musical notation dataset obtained from historical music scores.
+
+
+\section{Method}
+
+\section{Training}
+\section{Result}
+\section{Limitations}
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

@@ -1,0 +1,18 @@
+\begin{thebibliography}{1}
+
+\bibitem{baro2020handwritten}
+A.~Bar{\'o}, C.~Badal, and A.~Forn{\'e}s.
+\newblock Handwritten historical music recognition by sequence-to-sequence with
+  attention mechanism.
+\newblock In {\em 2020 17th International Conference on Frontiers in
+  Handwriting Recognition (ICFHR)}, pages 205--210, Dortmund, Germany,
+  September 2020. IEEE Computer Society.
+
+\bibitem{torras2026datasetrecognitionhistoricalhandwritten}
+Pau Torras, Jiří Mayer, Carles Badal, Martina Dvořáková,
+  Markéta~Herzanová Vlková, Gerard Asbert, Vojtěch Dvořák, Samuel
+  Šomorjai, Jan~Hajič jr., and Alicia Fornés.
+\newblock A dataset for the recognition of historical and handwritten music
+  scores in western notation, 2026.
+
+\end{thebibliography}
