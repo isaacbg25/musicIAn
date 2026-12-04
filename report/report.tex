@@ -37,16 +37,85 @@
 
 \section{Question and data}
 Optical Music Recognition (OMR) is still an  unresolved problem in the case of handwritten music\cite{baro2020handwritten}.  The normal approach to this problem relies on a big dataset that has to be generated manually by experts and it is extramely time-consumming: transcribeing a single page can take 3 h of work\cite{torras2026datasetrecognitionhistoricalhandwritten}.
-In this project I want to find out if it is possible to train a fully connected Neural Network capable of classifying handwritten musical notation without the need of such big real data dataset. Instead, the objective is to train the Network mainly on a synthetic dataset of digitally rendered musical notation and only use a small real dataset to refine the model. The combinations of musical notes and rhythms are infinite, so in this work we only considere four rhythm classes and eleven notes shown in the Figure \ref{fig:}, but with more computational resources it would be very easy to enlarge this selection. To generate the synthetic dataset, I've implemented the script \texttt{note.py}. It draws digitally the four considered rhythm classes for all the combinations with the eleven considered note classes each time with little random variations: stem length and width variations, staff and stem rotation, note and stem offset and point size variation. Also applies data augmentation to the generated images with: slight rotations, contrast variations 
-Through this script I've generated a 1.300 images dataset per class: calc. image size 35x60 px i.e. 1200 px per image.
+In this project I want to find out if it is possible to train a fully connected Neural Network capable of classifying handwritten musical notation without the need of such big real data dataset. Instead, the objective is to train the Network mainly on a synthetic dataset of digitally rendered musical notation and only use a small real dataset to refine the model afterwards. The combinations of musical notes and rhythms are infinite, so in this work we only considere four rhythm classes and eleven notes, shown in the Figure \ref{fig:}. This is 132 classes. Actually, due to time shortage only the rhythms recognition has been implemented, so we only consider four classes. However, the scripts are written in a way that with more computational and time resources it would be very easy to implement note recognition and enlarge the classes selection. To generate the synthetic dataset, I've implemented the script \texttt{note.py}. It draws digitally the four considered rhythm classes for all the combinations with the eleven considered note classes each time with little random variations: stem length and width variations, staff and stem rotation, note and stem offset and point size variation. Also applies data augmentation to the generated images with: slight rotations and translations, scale and tone variation and appling noise and line degradation techniques.  
+Through this script I've generated a 1.300 images dataset per class. The images sizes are: 35x60 px i.e. 2100 px per image. This size was not arbitrarily chosen, it have a good ratio to fit the notes in the image including some vertical margins after the staff and represents a tradeoff between a good resolution and a manageable dataset storage size.
 In addition I've implemented the script named \texttt{retall.py} to generate a little handwritten musical notation dataset obtained from historical music scores.
 
 
 \section{Method}
+In this study I use a modified version of the fully connected neural network provided in the TD class by Dmitry Karpov. This is a Multi-Layer Perceptrons architecture with only one hidden layer of  neurons, a sigmoid activation and a gaussian initialization. I have added the L2 penalty regularization term
+\begin{equation}
+    \Omega(\mathbf{w}) = \frac{\lambda}{2n}\sum_{j=1}^{M} w_j^2
+\end{equation} 
+to the loss function to prevent overfitting. Being M the number of wights, n the number of images, $w_j$ the weights  and $\lambda$ the regularization rate. It can be found in the \texttt{entrenador.py} script.
+Hyperparameter tunning is applied to determine the number of neurons in the hidden layer.
+\begin{equation}
+    \sum
+\end{equation}
+with the aim to optain a base Network capable of a general recognition totally avoiding overfitting with our synthetic dataset to be retrained on top. then, fine tunning and retraining hyperparameters tunning to obtain some intervals and choose a good combination as seen in Figure \ref{fig:}
+In this Neural Network, I have performed a two steps training: 
+\begin{enumerate}
+    \item \textbf{Base training with synthetic dataset:} Consists on training the network with high learning and regularization rates to obtain a base network with no overfitting but a good accuracy in the synthetic dataset. I use a kind of early stopping (10 insted of the 20 first considered number of epochs) in addition to L2 penalty to acheave a generalized network. 
+    \item \textbf{Fine-tuning the model with mixt dataset:} In this second stage, we take the trained network and retrain it using a mix of synthetic and real images (see \ref{sec: training}). Hyperparameter tunning is used to find the best values of the learning and regularization rates for the model.  
+\end{enumerate}
+The hyperparameters used in each training stage are summarized in Table \ref{tab:training-parameters}.
 
-\section{Training}
+
+For evaluating the performance of the neural network, I have implemented the script \texttt{baseline.py} that provides a baseline to compare with. It is a classical recognition rule-based algorithm that recognize the four class rhythms through their area differences. I have created it cause the other found baselines where other ML methods difficult to apply to my dataset.
+\section{Training}\label{sec: training}
+In this study I have used synthetic data and real imagery, as explained in Section \ref{sec: } there is two training processes, each of one with a special dataset. The first training includes only synthetic data meanwhile the retraining includes both synthetic and real data. 
+split data:In the case of the synthetic data I have generated a 1.340 images per class dataset that is enough to obtain good results but still manageable taking into acount my computational resources. To decide how to split the synthetic data, I have searched a tradeoff between the accuracy variance (gets better with more validation and testing data) and the accuracy on the estimated parameters by the Neural Network (gets better with more training data). With a (700,300,300, 40) batch ie (700 training images, 300 validation images,300 test images, 40 retraining images) this objective have been reached. 
+In the case of the real imagery, I have generated a little dataset of 115 images. Due to its reduced size, I have decided to divide it only in two sets: a training dataset to perform the network retraining with 75 images and a test dataset with 40 images to obtain the network accuracy after all the retraining proces including hyperparameter tunning. Having a validation dataset would decrease the risk of overfitting, but for an initial study and takeing into account that it is for a retraining process with low learning rate I have decided to skip it. The training dataset with real images has been enlarged with 40 synthetic images to prevent  overfitting. In the case of the 40 real images test dataset, it may be too small to obtain very little variances on the model accuracy, but to analyse it performance it has been suficient.
+
+To assess the network performance there are several metrics to chose. According to Raino \textit{et al.} \cite{Rainio2024} accuracy is a good metric for multi-class classification networks. The accuracy follows the formula
+
+\begin{equation} 
+    \mathrm{Acc.}=\frac{\textrm{TP}}{\textrm{TP}+\textrm{FP}}\in [0,1]
+\end{equation}
+where TP is the number of  hits (True Positive) and FP the number of misses (False Positive).
+
 \section{Result}
+According to \it{Raino et al.}\cite{Rainio2024}, the confusion matrix is the proper way to show a multi-class classification results:
+First, without fine-tunning the accuracy of the network in the handwritten dataset was bellow 
+In the case of hyperparameter tunning in the retraining:
+Per culpa de tenir un test accuracy dataset molt petit només podem donar uns intèrvals aproximats on els hyperparàmeters minimitzen la funció de cost però dins d'aquests intèrvals l'accuracy varia de forma caòtica amb els diferens valors per cada hyperparàmetre com podem veure en aquest exemple (posar exemple de dalt o fer gràfic amb hyperparàmeter tunning). Aquest comportament s'explica tenint en compte que al tenir petit test accuracy dataset per un valor de l'hyperparàmetre la xarxa s'ajusta millor al dataset però no de forma general. Conclusió, necessitariem un millor dataset però amb el petit podem donar intèrvals. 
+The result of the number of neurons in the hidden layer can be seen in the Figure \ref{fig:example}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{hyp_tunn_hiddn.png}
+    \caption{Descripció breu de la imatge.}
+    \label{fig:exemple}
+\end{figure}
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Hyperparameters used in the base training and fine-tuning stages.}
+    \label{tab:training-parameters}
+    \begin{tabular}{@{}llccccc@{}}
+        \toprule
+        Stage & Dataset & input-hidden-outpu & $\eta$ & $\lambda_{\mathrm{L2}}$ & Batch size & Epochs \\
+        \midrule
+        Base training & Synthetic & 2100--40--4 & 0.30 & 50 & 20 & 10 \\
+        Fine-tuning & Real + synthetic & 2100--40--4 & $0.22$ & 0 & 5 & 20 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 \section{Limitations}
+A lot: need of a bigger handwritten dataset, example: the one on the nb
+improvements: maybe another network
+lasses: 
+Note classes: Re4, Mi4, Fa4, Sol4, La4, Si4,Do5,Re5,Mi5,Fa5, Sol5 (11) and all the possible pairs between them (11²). This is 132 categories.
+Rithmm classes: minim, crochet, quaver, double-quaver  
+This way of classifing is limited, cause if we add 4-quavers the numbers of classes is enormous and to add all groups would be infinit. Thats why a better aproach for further implementations would be a NN capable of distinguish between isolate and grouped notes and then in the case of groups classify first the grup rhythm and second each note inside the groupet separatelly.
+\appendix
+\section{Usage of AI}:
+Paper: list:- I have used the AI to correct the english grammar revising each correction by myself and deciding whether to include it or not in my writing.
+- To format some references to .bib format.
+- To construct tables in latex format
+
+Programming: - help to enlarge programs not in the scope of the lecture (interactive help with the programs not concerning the network: retall.py, notes.py ) normaly I implement one general case and live the AI to do the very similar rest. For example the notes drawing functions: i did the crochet one and led the AI do the quaver, double-quaver and minim one. 
+- Add descriptions to the functions developed
+I would love to do all this things but I found my self not capable of doing it with the time left to do the project
 
 \bibliographystyle{unsrt}
 \bibliography{references}

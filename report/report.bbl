@@ -15,4 +15,9 @@ Pau Torras, Jiří Mayer, Carles Badal, Martina Dvořáková,
 \newblock A dataset for the recognition of historical and handwritten music
   scores in western notation, 2026.
 
+\bibitem{Rainio2024}
+Oona Rainio, Jarmo Teuho, and Riku Kl{\'e}n.
+\newblock Evaluation metrics and statistical tests for machine learning.
+\newblock {\em Scientific Reports}, 14(1):6086, 2024.
+
 \end{thebibliography}

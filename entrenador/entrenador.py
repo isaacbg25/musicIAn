@@ -300,7 +300,11 @@ def train_models(n_in=IMAGE_FEATURES,n_hidden_layers_r=30, n_out_r=4, r_epochs=1
     )
 
     # now we can train the network:
-    rhythm_net = Network([n_in, n_hidden_layers_r, n_out_r])
+    layers=[n_in]
+    for i in n_hidden_layers_r:
+        layers.append(i)
+    layers.append(n_out_r)
+    rhythm_net = Network(layers)
     hist_30=rhythm_net.SGD(
         training_data,
         r_epochs,
@@ -378,7 +382,7 @@ def retrain(
     rhythm_net = copy.deepcopy(_base_rhythm_net)
 
     if data_dir is None:
-        data_dir = Path(__file__).resolve().parent.parent / "notes" / "retraining_dataset"
+        data_dir = Path(__file__).resolve().parent.parent / "notes" / "retraining_mix_dataset"
     else:
         data_dir = Path(data_dir)
 
