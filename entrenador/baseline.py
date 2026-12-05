@@ -68,7 +68,7 @@ def predict_rhythm(image):
         return "minim"
 
     # A flag makes a quaver wider relative to its height than an unflagged crochet.
-    if aspect_ratio >= 0.40:
+    if aspect_ratio >= 0.50:
         return "quaver"
     return "crochet"
 

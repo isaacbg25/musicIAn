@@ -1,4 +1,4 @@
-\documentclass[11pt, a4paper]{article}
+\documentclass[10pt, a4paper]{article}
 
 % --- PAQUETS ESSENCIALS ---
 \usepackage[utf8]{inputenc}    % Codificació de caràcters
@@ -11,33 +11,46 @@
 \usepackage{xcolor}            % Per detalls de color
 \usepackage{fancyhdr}          % Per l'encapçalament professional
 \usepackage{placeins}          % Per controlar la posició de les figures
+\usepackage{subcaption}
 % --- CONFIGURACIÓ DE PÀGINA ---
-\geometry{left=2cm, right=2cm, top=2.5cm, bottom=2.5cm}
+\geometry{left=1cm, right=1cm, top=2cm, bottom=2cm}
 \pagestyle{fancy}
 \fancyhf{}
-\rhead{\textit{Statistical physics II: computational aspects and introduction to AI}} % <--- Canvia això
-\lhead{Isaac Baldi Garcia}           % <--- Canvia això
+\lhead{Isaac Baldi Garcia}
 \cfoot{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 
-% --- DADES DEL TREBALL ---
-\title{
-    \vspace{-2cm}
-    \rule{\linewidth}{0.5pt} \\
-    \textbf{\huge The musicIAn} \\
-    \large Handwritten musical notation recognition through a fully connected neural network and a synthetic dataset\\
-    \rule{\linewidth}{2pt}
-}
-\author{Isaac Baldi Garcia\\ \small \texttt{isaac.baldi@uab.cat}} % <--- Canvia l'email
-\date{\today}
-
 \begin{document}
 
-\maketitle
+\thispagestyle{fancy}
+\vspace*{-1.4cm}
+\noindent\rule{\linewidth}{0.5pt}
+\begin{center}
+    \vspace{0.2em}
+    \textbf{\huge The musicIAn}\\[-0.2em]
+    \large Handwritten musical notation recognition through a fully connected neural network and a synthetic dataset
+\end{center}
+\vspace{-0.8em}
+\noindent\rule{\linewidth}{2pt}
+\vspace{-0.5em}
 
 \section{Question and data}
 Optical Music Recognition (OMR) is still an  unresolved problem in the case of handwritten music\cite{baro2020handwritten}.  The normal approach to this problem relies on a big dataset that has to be generated manually by experts and it is extramely time-consumming: transcribeing a single page can take 3 h of work\cite{torras2026datasetrecognitionhistoricalhandwritten}.
-In this project I want to find out if it is possible to train a fully connected Neural Network capable of classifying handwritten musical notation without the need of such big real data dataset. Instead, the objective is to train the Network mainly on a synthetic dataset of digitally rendered musical notation and only use a small real dataset to refine the model afterwards. The combinations of musical notes and rhythms are infinite, so in this work we only considere four rhythm classes and eleven notes, shown in the Figure \ref{fig:}. This is 132 classes. Actually, due to time shortage only the rhythms recognition has been implemented, so we only consider four classes. However, the scripts are written in a way that with more computational and time resources it would be very easy to implement note recognition and enlarge the classes selection. To generate the synthetic dataset, I've implemented the script \texttt{note.py}. It draws digitally the four considered rhythm classes for all the combinations with the eleven considered note classes each time with little random variations: stem length and width variations, staff and stem rotation, note and stem offset and point size variation. Also applies data augmentation to the generated images with: slight rotations and translations, scale and tone variation and appling noise and line degradation techniques.  
+In this project I want to find out if it is possible to train a fully connected Neural Network capable of classifying handwritten musical notation without the need of such big real data dataset. Instead, the objective is to train the Network mainly on a synthetic dataset of digitally rendered musical notation and only use a small real dataset to refine the model afterwards. The combinations of musical notes and rhythms are infinite, so this work considers the four rhythm classes and eleven single-note pitches listed in Table \ref{tab:notes-rhythms}. The synthetic dataset also includes all ordered pairs of these pitches for the double-quaver class, giving 132 pitch configurations in total (11 single notes and 121 pairs). Due to time shortage, only rhythm recognition has been implemented, so the network currently predicts four classes. However, the scripts are written in a way that with more computational and time resources it would be very easy to implement note recognition and enlarge the classes selection. To generate the synthetic dataset, I've implemented the script \texttt{note.py}. It draws digitally the four considered rhythm classes for all the combinations with the eleven considered note classes each time with little random variations: stem length and width variations, staff and stem rotation, note and stem offset and point size variation. Also applies data augmentation to the generated images with: slight rotations and translations, scale and tone variation and appling noise and line degradation techniques.
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Single-note pitches and rhythm classes considered in this study.}
+    \label{tab:notes-rhythms}
+    \begin{tabular}{@{}lp{0.72\textwidth}@{}}
+        \toprule
+        Category & Classes \\
+        \midrule
+        Single-note pitches & Re4, Mi4, Fa4, Sol4, La4, Si4, Do5, Re5, Mi5, Fa5, Sol5 \\
+        Rhythms & Minim, crochet, quaver, double-quaver (two-note group) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 Through this script I've generated a 1.300 images dataset per class. The images sizes are: 35x60 px i.e. 2100 px per image. This size was not arbitrarily chosen, it have a good ratio to fit the notes in the image including some vertical margins after the staff and represents a tradeoff between a good resolution and a manageable dataset storage size.
 In addition I've implemented the script named \texttt{retall.py} to generate a little handwritten musical notation dataset obtained from historical music scores.
 
@@ -75,17 +88,16 @@ To assess the network performance there are several metrics to chose. According 
 where TP is the number of  hits (True Positive) and FP the number of misses (False Positive).
 
 \section{Result}
-According to \it{Raino et al.}\cite{Rainio2024}, the confusion matrix is the proper way to show a multi-class classification results:
-First, without fine-tunning the accuracy of the network in the handwritten dataset was bellow 
-In the case of hyperparameter tunning in the retraining:
-Per culpa de tenir un test accuracy dataset molt petit només podem donar uns intèrvals aproximats on els hyperparàmeters minimitzen la funció de cost però dins d'aquests intèrvals l'accuracy varia de forma caòtica amb els diferens valors per cada hyperparàmetre com podem veure en aquest exemple (posar exemple de dalt o fer gràfic amb hyperparàmeter tunning). Aquest comportament s'explica tenint en compte que al tenir petit test accuracy dataset per un valor de l'hyperparàmetre la xarxa s'ajusta millor al dataset però no de forma general. Conclusió, necessitariem un millor dataset però amb el petit podem donar intèrvals. 
-The result of the number of neurons in the hidden layer can be seen in the Figure \ref{fig:example}
+After the base training, the baseline and the neural network both performed well classifying the synthetic dataset. Runed with a good combination of hyperparameters found manually (see Table \ref{tab:training-parameters}) they report accuracies of about 78\% and 85\% respectively. However, the accuracies on classifying the handwritten dataset were very poor: 25\% for the baseline and 39\% for the network. In this stage the neural network already performed better than the baseline on the handwritten dataset.
+To get better results, then I applied a second training to fine-tune the model using real imagery. This time, to find the best training parameters I performed hyperparameter tunning on the number of neurons in the hidden layer (see Complementari Figure \ref{fig:neurons}), the learning rate, $\eta$, and the regularization parameter, $\lambda$. In the case of $\eta$ and $\lambda$ the tunning has been done all together through a grid search, evaluating each combination (see Complementary Figure \ref{fig:grid}). Using the optimized hyperarameters fonded (see Table \ref{tab:training-parameters}) the performance of the neural network on handwritten music data has improved considerably as shown in the Figure \ref{fig:resultats}.
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.7\textwidth]{hyp_tunn_hiddn.png}
-    \caption{Descripció breu de la imatge.}
-    \label{fig:exemple}
+    \includegraphics[width=0.7\textwidth]{real_results.png}
+    \caption{\textbf{Accuracies before and after the fine-tuning on the handwritten dataset.} In grey and orange the total balanced accuracies of the baseline and the neural network respectively. In blue the accuracies of the neural network for each rhythm class.}
+    \label{fig:resultats}
 \end{figure}
+Also, we can see that the distribution of the accuracy between the four class rhythms has been compensated, obtaining a more robust network. The 0.0\% accuracy on recognizing quavers of the base trained network can be attributed to a bad synthetic representation of quavers. This reminds as a possible improve for future studies.
+
 \begin{table}[htbp]
     \centering
     \small
@@ -93,31 +105,66 @@ The result of the number of neurons in the hidden layer can be seen in the Figur
     \label{tab:training-parameters}
     \begin{tabular}{@{}llccccc@{}}
         \toprule
-        Stage & Dataset & input-hidden-outpu & $\eta$ & $\lambda_{\mathrm{L2}}$ & Batch size & Epochs \\
+        Stage & Dataset & Architecture & $\eta$ & $\lambda_{\mathrm{L2}}$ & Mini-batch size & Epochs \\
         \midrule
         Base training & Synthetic & 2100--40--4 & 0.30 & 50 & 20 & 10 \\
-        Fine-tuning & Real + synthetic & 2100--40--4 & $0.22$ & 0 & 5 & 20 \\
+        Fine-tuning & Real + synthetic & 2100--40--4 & $0.01$ & 2.7 & 5 & 20 \\
         \bottomrule
     \end{tabular}
 \end{table}
 \section{Limitations}
-the case of the double-quavers stick
-A lot: need of a bigger handwritten dataset, example: the one on the nb
-improvements: maybe another network
-lasses: 
-Note classes: Re4, Mi4, Fa4, Sol4, La4, Si4,Do5,Re5,Mi5,Fa5, Sol5 (11) and all the possible pairs between them (11²). This is 132 categories.
-Rithmm classes: minim, crochet, quaver, double-quaver  
-This way of classifing is limited, cause if we add 4-quavers the numbers of classes is enormous and to add all groups would be infinit. Thats why a better aproach for further implementations would be a NN capable of distinguish between isolate and grouped notes and then in the case of groups classify first the grup rhythm and second each note inside the groupet separatelly.
-\appendix
-\section{Usage of AI}:
-Paper: list:- I have used the AI to correct the english grammar revising each correction by myself and deciding whether to include it or not in my writing.
-- To format some references to .bib format.
-- To construct tables in latex format
+The result of a 54\% accuracy on handwritten music rhythms is a good first result but it also shows that in multiple cases the neural network still fails. I have inspected the missclassified images and their sparse behavior indicates that the main problem seems to be the reduced size of the handwritten training dataset (find an example in Figure \ref{fig:doble_general}\ref{sub@fig:missclass1}).However, takeing into acount the improvement achieved with this little handwritten dataset, the enlargement of this dataset should not have to bee too big. These are promising results for not having to relay on an enormous handwritten dataset if training first with a synthetic one in OMR networks.
+There are some other fails that could be resolved with a better image preproces. This is the case of the image shown in Figure \ref{fig:doble_general}\ref{sub@fig:missclass}, where the tail of a contiguous note is interpreted as a second note by the network, classifying the crochet as a double-quaver.
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.6\textwidth]{missclass_2.png}
+        \caption{\text{Miss classified minim due to examples shortage.}}
+        \label{fig:missclass1}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=0.6\textwidth]{missclass.png}
+        \caption{\text{Miss classified crochet due to artifact.} }
+        \label{fig:missclass}
+    \end{subfigure}
+    \caption{\textbf{Miss classified examples due to different effects.}}
+    \label{fig:doble_general}
+\end{figure}
+\begin{figure}[htbp]
 
-Programming: - help to enlarge programs not in the scope of the lecture (interactive help with the programs not concerning the network: retall.py, notes.py ) normaly I implement one general case and live the AI to do the very similar rest. For example the notes drawing functions: i did the crochet one and led the AI do the quaver, double-quaver and minim one. 
-- Add descriptions to the functions developed
-- Add raise errors to the functions developed
-I would love to do all this things but I found my self not capable of doing it with the time left to do the project
+\end{figure}
+
+Another limitation is the way of classifying the classes. For example, if we add four-quavers the numbers of classes become enormous and to add all possible rhythm groups would generate infinite classes. That is why a better approach for further implementations would be a neural network capable of distinguish between isolate and grouped notes, and in the case of grouped notes classify first the grup rhythm and second each note inside the group separatelly.
+\appendix
+
+\section{Usage of AI}
+
+During this project, I used AI as a practical tool to save time on repetitive tasks while making all the key decisions myself:
+
+\begin{itemize}
+    \item \textbf{Writing and formatting:} I used AI to check my English grammar---reviewing every suggestion myself and choosing whether to keep it---as well as to format references into \texttt{.bib} files and build \LaTeX{} tables.
+    \item \textbf{Programming:} I used AI to help expand scripts outside the neural network itself (like \texttt{notes.py} and the segmentation script). Usually, I wrote one general case myself and let the AI generate the analogous ones---for example, I coded the \texttt{crotchet} drawing function and had the AI write the \texttt{quaver}, \texttt{minim}, and \texttt{double-quaver} functions. It also helped me add descriptions and error handling (\texttt{raise} statements) to the functions I had already developed.
+\end{itemize}
+
+I would have loved to write all of this myself, but I simply did not have enough time left to do it on my own.
+
+\section{Complementary figures}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{hyp_tunn_hiddn.png}
+    \caption{\textbf{Hyperparameter tuning on the number of neurons in the hidden layer.} We see that a 40-neurons layer reports the best result.}
+    \label{fig:neurons}
+\end{figure}
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{etavsl2_petitaescala.png}
+    \caption{\textbf{Grid search for Hyperparameter tuning on the learning rate (eta) and the regularization rate (l2\_lambda).} }
+    \label{fig:grid}
+\end{figure}
+
 
 \bibliographystyle{unsrt}
 \bibliography{references}
