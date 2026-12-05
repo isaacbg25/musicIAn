@@ -1,0 +1,16 @@
+# Fitxers auxiliars de LaTeX
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+
+hodgepodge
+musicIAn.py
+results.csv
+results_without_quaver_stick_emphastisation.csv
+musicIAn.code-workspace
+accuracy_vs_epoch.png
